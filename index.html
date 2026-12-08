@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How You Play or How Well You Play: Which One Wins?</title>
+  <style>
+    :root {
+      --paper: #f4f0e6;
+      --ink: #1c1915;
+      --muted: #5e584e;
+      --line: #d9d1c3;
+      --gold: #a6843d;
+      --card: #fffaf2;
+      --neg: #8c342a;
+      --pos: #1f6b4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.5 "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+    main { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+    header { max-width: 720px; }
+    .kicker {
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 650;
+    }
+    h1 { font-size: 40px; line-height: 1.1; font-weight: 650; margin: 8px 0 12px; }
+    h2 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .lede { color: var(--muted); font-size: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px; margin: 28px 0 12px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+    select {
+      font: inherit;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      min-width: 220px;
+    }
+    .stage { position: relative; background: var(--card); border: 1px solid var(--line); }
+    canvas { width: 100%; height: auto; display: block; cursor: crosshair; }
+    .tip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      max-width: 260px;
+      background: var(--ink);
+      color: #f4f0e6;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .tip strong { display: block; font-size: 14px; }
+    .tip-logo {
+      float: right;
+      width: 40px;
+      height: 40px;
+      margin: 0 0 8px 10px;
+      background: #fff;
+      border-radius: 50%;
+      object-fit: contain;
+    }
+    .legend { display: flex; gap: 18px; align-items: center; color: var(--muted); font-size: 13px; margin: 8px 0 4px; }
+    .swatch { width: 120px; height: 10px; background: linear-gradient(90deg, var(--neg), #e8e0d0, var(--pos)); }
+    .axis-note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+    .card {
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+    .card.active { border-color: var(--ink); }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card ul { margin: 8px 0 0; padding-left: 18px; }
+    .stat { color: var(--muted); font-size: 14px; }
+    .heat { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    .heat th, .heat td { border: 1px solid var(--line); padding: 8px; text-align: center; }
+    .heat th { font-weight: 600; background: #efe8da; }
+    .heat td.thin { color: var(--muted); background: #f7f3eb; }
+    .takeaways {
+      list-style: none;
+      margin: 20px 0 0;
+      padding: 0;
+      max-width: 760px;
+    }
+    .takeaways li {
+      position: relative;
+      padding: 12px 0 12px 22px;
+      border-bottom: 1px solid var(--line);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .takeaways li:last-child { border-bottom: none; }
+    .takeaways li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 1.15em;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+    .takeaways strong { font-weight: 650; }
+    section { margin-top: 48px; }
+    details { margin-top: 28px; color: var(--muted); }
+    summary { cursor: pointer; color: var(--ink); font-weight: 650; }
+    .method { font-size: 15px; }
+    @media (max-width: 720px) {
+      h1 { font-size: 32px; }
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 721px) and (max-width: 1100px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="kicker">Act 1 · Women's college basketball</div>
+      <h1>How You Play or How Well You Play: Which One Wins?</h1>
+      <p class="lede">Does a team's play style tell you how good it is, once schedule strength is accounted for?</p>
+      <p class="lede">The map. Each dot is one team's season (2017-2026). Farther right means a faster pace than that year's other teams, and higher means more of its shots were threes. Color shows adj_net, the opponent-adjusted rating: green is better than average, red is worse.</p>
+      <p class="lede">The five styles. Every team-season falls into one of five play styles, based on pace, three-point rate, free-throw rate, assist rate, and offensive rebound rate. Click a style card to highlight those teams and dim the rest.</p>
+    </header>
+
+    <div class="controls">
+      <label>Season
+        <select id="season"></select>
+      </label>
+      <label>Conference
+        <select id="conference"></select>
+      </label>
+    </div>
+    <div class="legend">
+      <span class="swatch" aria-hidden="true"></span>
+      <span>Adjusted margin, points per game (dot fill, or the ring around a logo)</span>
+    </div>
+    <div class="stage">
+      <canvas id="map" width="1400" height="620"></canvas>
+      <div class="tip" id="tip"></div>
+    </div>
+    <p class="axis-note" id="axis-note"></p>
+
+    <section>
+      <h2>The styles</h2>
+      <p class="lede">Click a style to highlight those team-seasons on the same pace-and-threes map. The five styles are not the four corners of this chart. Counts follow the season and conference filters.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section>
+      <h2>Style against style</h2>
+      <p class="lede">Each cell is the win rate minus the win rate expected from the two adj_net ratings and home court. This table uses every regular season.</p>
+      <table class="heat" id="heat"></table>
+      <ul class="takeaways">
+        <li><strong>Style barely moves the needle.</strong> After opponent-adjusted rating and home court are removed, the typical cell is only 0.6 percentage points away from what the ratings already predicted (50,497 regular-season games).</li>
+        <li><strong>The biggest edges are still about a point.</strong> Push the Pace beats the ratings by about 1 point against Paint &amp; Putbacks and Slow &amp; Solo. The rest of the grid is even flatter.</li>
+        <li><strong>Playing the same way does not mean winning the same way.</strong> When two teams share a style, the leftover ranges from Splash &amp; Retreat at −1.4 points to Push the Pace at +1.6. How well a team plays still dominates how it plays.</li>
+      </ul>
+    </section>
+
+    <details class="method">
+      <summary>How this was built</summary>
+      <div id="method"></div>
+    </details>
+  </main>
+  <script src="data.js?v=noring"></script>
+  <script>
+    const data = window.ACT1;
+    const seasonEl = document.getElementById("season");
+    const confEl = document.getElementById("conference");
+    const canvas = document.getElementById("map");
+    const tip = document.getElementById("tip");
+    const ctx = canvas.getContext("2d");
+    let activeStyle = null;
+    let drawn = [];
+    const logoImgs = new Map();
+    let logoRedrawTimer = null;
+
+    function logoUrl(team) {
+      if (!data.logos) return null;
+      return data.logos[String(team.team_id)] || null;
+    }
+
+    function getLogo(team) {
+      const url = logoUrl(team);
+      if (!url) return null;
+      if (logoImgs.has(url)) return logoImgs.get(url);
+      const img = new Image();
+      img.addEventListener("load", () => {
+        if (seasonEl.value === "all") return;
+        clearTimeout(logoRedrawTimer);
+        logoRedrawTimer = setTimeout(draw, 40);
+      });
+      img.addEventListener("error", () => { img.failed = true; });
+      img.src = url;
+      logoImgs.set(url, img);
+      return img;
+    }
+
+    function showLogos() {
+      return seasonEl.value !== "all";
+    }
+
+    function logoRadius() {
+      return 12;
+    }
+
+    function addOption(select, value, label) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.appendChild(option);
+    }
+    addOption(seasonEl, "all", "All seasons");
+    data.seasons.forEach((season) => addOption(seasonEl, String(season), "Season " + season));
+    addOption(confEl, "all", "All conferences");
+    data.conferences.forEach((name) => addOption(confEl, name, name));
+    seasonEl.value = "all";
+
+    // Act 1.md Step 4: bounds from the full cloud, never from the highlighted
+    // style. Clicking a card filters color, it does not zoom or paint quadrants.
+    const allX = data.teams.map((team) => team.x);
+    const allY = data.teams.map((team) => team.y);
+    const padFrac = 0.08;
+    const rawMinX = Math.min(...allX);
+    const rawMaxX = Math.max(...allX);
+    const rawMinY = Math.min(...allY);
+    const rawMaxY = Math.max(...allY);
+    const padX = (rawMaxX - rawMinX || 1) * padFrac;
+    const padY = (rawMaxY - rawMinY || 1) * padFrac;
+    const mapMinX = Math.min(rawMinX - padX, -1);
+    const mapMaxX = Math.max(rawMaxX + padX, 1);
+    const mapMinY = Math.min(rawMinY - padY, -1);
+    const mapMaxY = Math.max(rawMaxY + padY, 1);
+    const mapSpanX = mapMaxX - mapMinX;
+    const mapSpanY = mapMaxY - mapMinY;
+
+    function inSeasonConf(team) {
+      if (seasonEl.value !== "all" && team.season !== Number(seasonEl.value)) return false;
+      if (confEl.value !== "all" && team.conference !== confEl.value) return false;
+      return true;
+    }
+
+    function colorFor(value) {
+      const t = Math.max(-1, Math.min(1, value / 12));
+      const end = t >= 0 ? [31, 107, 74] : [140, 52, 42];
+      const u = Math.abs(t);
+      const mix = end.map((channel, i) => Math.round(232 * (1 - u) + channel * u));
+      return "rgb(" + mix.join(",") + ")";
+    }
+
+    function draw() {
+      const teams = data.teams.filter(inSeasonConf);
+      const width = canvas.width;
+      const height = canvas.height;
+      const pad = 56;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#fffaf2";
+      ctx.fillRect(0, 0, width, height);
+      function px(x) { return pad + (x - mapMinX) / mapSpanX * (width - pad * 2); }
+      function py(y) { return height - pad - (y - mapMinY) / mapSpanY * (height - pad * 2); }
+      ctx.strokeStyle = "#d9d1c3";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, py(0));
+      ctx.lineTo(width - pad, py(0));
+      ctx.moveTo(px(0), pad);
+      ctx.lineTo(px(0), height - pad);
+      ctx.stroke();
+      ctx.fillStyle = "#5e584e";
+      ctx.font = "18px Segoe UI, sans-serif";
+      ctx.fillText(data.axes.x, pad, height - 18);
+      ctx.save();
+      ctx.translate(20, height - pad);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(data.axes.y, 0, 0);
+      ctx.restore();
+      if (!teams.length) {
+        drawn = [];
+        document.getElementById("axis-note").textContent = "No team-seasons match these filters.";
+        drawCards();
+        return;
+      }
+      const background = activeStyle ? teams.filter((team) => team.style !== activeStyle) : [];
+      const foreground = activeStyle ? teams.filter((team) => team.style === activeStyle) : teams;
+      function paintDot(dot, fill, radius, stroke) {
+        dot.r = radius;
+        ctx.beginPath();
+        ctx.fillStyle = fill;
+        ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        if (stroke) {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+        }
+      }
+      function paintLogo(dot, faded) {
+        const img = getLogo(dot.team);
+        const radius = logoRadius();
+        const ready = img && !img.failed && img.complete && img.naturalWidth > 0;
+        if (!ready) {
+          paintDot(
+            dot,
+            faded ? "rgba(28, 25, 21, 0.10)" : colorFor(dot.team.adj_net),
+            faded ? 3.5 : 5,
+            null
+          );
+          return;
+        }
+        dot.r = radius;
+        ctx.save();
+        ctx.globalAlpha = faded ? 0.18 : 1;
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(img, dot.x - radius, dot.y - radius, radius * 2, radius * 2);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
+        ctx.lineWidth = faded ? 1 : 2.25;
+        ctx.strokeStyle = faded ? "rgba(28, 25, 21, 0.16)" : colorFor(dot.team.adj_net);
+        ctx.stroke();
+      }
+      const bgDots = background.map((team) => ({ team, x: px(team.x), y: py(team.y), hot: false, r: 4 }));
+      const fgDots = foreground.map((team) => ({ team, x: px(team.x), y: py(team.y), hot: true, r: 6 }));
+      const logosOn = showLogos();
+      bgDots.forEach((dot) => {
+        paintDot(dot, "rgba(28, 25, 21, 0.10)", 3.5, null);
+      });
+      fgDots.forEach((dot) => {
+        if (logosOn) paintLogo(dot, false);
+        else paintDot(dot, colorFor(dot.team.adj_net), 5, null);
+      });
+      drawn = fgDots.concat(bgDots);
+      let countNote = teams.length + " team-seasons shown.";
+      if (activeStyle) {
+        countNote = foreground.length + " " + activeStyle + " team-seasons highlighted of " + teams.length + ".";
+      }
+      if (logosOn) {
+        countNote += " Logos are this season; the ring color is adjusted margin.";
+      }
+      document.getElementById("axis-note").textContent =
+        data.axes.x_note + " " + data.axes.y_note + " " + countNote;
+      drawCards();
+    }
+
+    function mean(values) {
+      if (!values.length) return 0;
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
+    }
+    function sd(values) {
+      if (values.length < 2) return 0;
+      const center = mean(values);
+      const variance = mean(values.map((value) => (value - center) ** 2));
+      return Math.sqrt(variance);
+    }
+
+    function drawCards() {
+      const host = document.getElementById("cards");
+      host.innerHTML = "";
+      const pool = data.teams.filter(inSeasonConf);
+      data.styles.forEach((style) => {
+        const rows = pool.filter((team) => team.style === style.name);
+        const ratings = rows.map((team) => team.adj_net);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "card" + (activeStyle === style.name ? " active" : "");
+        const avg = ratings.length ? mean(ratings).toFixed(1) : "–";
+        const spread = ratings.length ? sd(ratings).toFixed(1) : "–";
+        button.innerHTML =
+          "<h3>" + style.name + "</h3>" +
+          "<div class='stat'>" + rows.length + " team-seasons · adjusted margin " + avg +
+          " · spread " + spread + "</div>" +
+          "<ul>" + style.sentences.map((line) => "<li>" + line + "</li>").join("") + "</ul>";
+        button.addEventListener("click", () => {
+          activeStyle = activeStyle === style.name ? null : style.name;
+          draw();
+        });
+        host.appendChild(button);
+      });
+    }
+
+    function heatColor(residual, thin) {
+      if (thin) return "";
+      const t = Math.max(-1, Math.min(1, residual / 0.05));
+      const end = t >= 0 ? [31, 107, 74] : [140, 52, 42];
+      const u = Math.abs(t) * 0.55;
+      const mix = end.map((channel, i) => Math.round(255 * (1 - u) + channel * u));
+      return "background: rgb(" + mix.join(",") + ")";
+    }
+
+    function drawHeat() {
+      const names = data.styles.map((style) => style.name);
+      const lookup = new Map(data.heatmap.map((cell) => [cell.style + "|" + cell.opponent, cell]));
+      let html = "<thead><tr><th>Style \\ opponent</th>";
+      names.forEach((name) => { html += "<th>" + name + "</th>"; });
+      html += "</tr></thead><tbody>";
+      names.forEach((rowName) => {
+        html += "<tr><th>" + rowName + "</th>";
+        names.forEach((colName) => {
+          const cell = lookup.get(rowName + "|" + colName);
+          if (!cell) {
+            html += "<td class='thin'>—</td>";
+            return;
+          }
+          const thin = cell.games < data.method.heatmap_min;
+          const points = (cell.residual * 100).toFixed(1);
+          const sign = cell.residual > 0 ? "+" : "";
+          html += "<td class='" + (thin ? "thin" : "") + "' style='" + heatColor(cell.residual, thin) + "'>" +
+            (thin ? cell.games + " games" : sign + points + " pts<br>" + cell.games + " games") +
+            "</td>";
+        });
+        html += "</tr>";
+      });
+      html += "</tbody>";
+      document.getElementById("heat").innerHTML = html;
+    }
+
+    function drawMethod() {
+      const drops = data.method.drops || {};
+      const dropList = (drops.steps || []).filter((item) => item.games_removed)
+        .map((item) => item.rule.replaceAll("_", " ") + " (" + item.games_removed + ")")
+        .join("; ");
+      const lines = [
+        "The question is whether teams that play the same way still win the same way after the schedule is taken out. Style is how they play. Color (adj_net) is how good they were. Shooting percentage and point margin are not in the style.",
+        "Seasons 2017–2026 only. 2006–2016 were dropped because team box scores exist for only a sliver of those games. Regular-season games enter the ratings and the clusters. Postseason stays in the cleaned file and is left off this page. A team-season needs at least " +
+          data.method.min_games + " cleaned regular-season games to appear. " +
+          (data.method.eligible_team_seasons || "") + " team-seasons qualify. " +
+          (drops.games_kept || "") + " games kept after the freeze" +
+          (dropList ? " (removed: " + dropList + ")" : "") + ".",
+        "Possessions = FGA − OREB + TO + 0.44 × FTA. Pace is possessions per 40 minutes, with five extra minutes for each overtime.",
+        "The five offensive style rates are pace, three-point attempt rate (3PA / FGA), free-throw rate (FTA / FGA), assist rate (AST / FGM), and offensive rebound rate (OREB / (OREB + opponent DREB)). They are totaled for the season, then compared with other teams in that same season (z-scores). Points, field-goal percentage, and margin are left out so a style is not defined by how efficient it is. Turnover rate is left out because turnovers are a result, not a play call. Steal rate is left out because steals are defense. The map plots pace against three-point rate; click a style to highlight it. The five styles are not the four corners of the chart.",
+        "adj_net is our simple rating on regular-season scores, not KenPom or a poll. For each game, margin ≈ team strength − opponent strength + home court (home court is 0 on a neutral floor). Ridge regression estimates every team at once. Good and bad are outputs from the scores. Example: Gardner-Webb 2023 went 29–4 but sits near +9 because the Big South slate was soft; NC State 2023 went 20–11 but sits near +19 because the ACC slate was hard. The average home edge across seasons is " +
+          data.method.home_edge_points + " points.",
+        "K-means on those five z-scores, locked at five named styles (silhouette " +
+          data.method.silhouette + "). Names come from the cluster centers, not from who wins: Paint & Putbacks, Splash & Retreat, Push the Pace, Slow & Solo, and Pass Masters.",
+        "The heatmap subtracts the win probability expected from the two adj_net ratings and home court. Cells under " +
+          data.method.heatmap_min + " games are gray."
+      ];
+      document.getElementById("method").innerHTML = lines.map((line) => "<p>" + line + "</p>").join("");
+    }
+
+    canvas.addEventListener("mousemove", (event) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+      let best = null;
+      let bestDist = Infinity;
+      drawn.forEach((dot) => {
+        const dist = Math.hypot(dot.x - x, dot.y - y);
+        const reach = (dot.hot === false ? 8 : Math.max(14, (dot.r || 6) + 4)) * (canvas.width / rect.width);
+        if (dist >= reach) return;
+        if (!best) {
+          best = dot;
+          bestDist = dist;
+          return;
+        }
+        if (dot.hot && !best.hot) {
+          best = dot;
+          bestDist = dist;
+          return;
+        }
+        if (dot.hot === best.hot && dist < bestDist) {
+          best = dot;
+          bestDist = dist;
+        }
+      });
+      if (!best) {
+        tip.style.display = "none";
+        return;
+      }
+      const team = best.team;
+      tip.style.display = "block";
+      tip.style.left = Math.min(event.clientX - rect.left + 14, rect.width - 240) + "px";
+      tip.style.top = Math.max(event.clientY - rect.top - 20, 8) + "px";
+      const threes = team.three_rate == null ? "–" : Math.round(team.three_rate * 100) + "%";
+      const ast = team.ast_rate == null ? "–" : Math.round(team.ast_rate * 100) + "%";
+      const ft = team.ft_rate == null ? "–" : Math.round(team.ft_rate * 100) + "%";
+      const oreb = team.oreb_rate == null ? "–" : Math.round(team.oreb_rate * 100) + "%";
+      const mark = logoUrl(team);
+      const logoHtml = mark ? "<img class='tip-logo' src='" + mark + "' alt=''>" : "";
+      tip.innerHTML = logoHtml + "<strong>" + team.name + "</strong>" +
+        "Season " + team.season + " · " + team.conference + "<br>" +
+        team.style + "<br>" +
+        team.wins + "–" + team.losses + " · adjusted " + team.adj_net.toFixed(1) + "<br>" +
+        "Pace " + team.pace.toFixed(1) + " · threes " + threes +
+        " · assists " + ast + "<br>" +
+        "FT rate " + ft + " · offensive glass " + oreb;
+    });
+    canvas.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    seasonEl.addEventListener("change", draw);
+    confEl.addEventListener("change", draw);
+    draw();
+    drawHeat();
+    drawMethod();
+  </script>
+</body>
+</html>
