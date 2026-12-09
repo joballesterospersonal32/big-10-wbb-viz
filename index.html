@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How You Play or How Well You Play: Which One Wins?</title>
+  <title>How They Play, How Good They Are, and How Good the Big Ten Really Is</title>
   <style>
     :root {
       --paper: #f4f0e6;
@@ -15,26 +15,27 @@
       --neg: #8c342a;
       --pos: #1f6b4a;
       --radius: 12px;
+      --font: "Avenir Next LT Pro", "Avenir Next", Avenir, "Helvetica Neue", sans-serif;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background: var(--paper);
       color: var(--ink);
-      font: 17px/1.5 "Segoe UI", "Helvetica Neue", sans-serif;
+      font: 17px/1.5 var(--font);
     }
     main { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
-    header { max-width: 720px; }
-    .kicker {
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      font-size: 12px;
-      color: var(--gold);
-      font-weight: 650;
-    }
-    h1 { font-size: 40px; line-height: 1.1; font-weight: 650; margin: 8px 0 12px; }
-    h2 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+    header { max-width: 860px; }
+    h1 { font-size: 40px; line-height: 1.1; font-weight: 650; margin: 0 0 16px; }
+    h2 { font-size: 22px; line-height: 1.2; margin: 0 0 8px; }
     p { margin: 0 0 12px; }
+    .question {
+      font-size: 22px;
+      line-height: 1.3;
+      font-weight: 650;
+      max-width: 760px;
+      margin: 0 0 10px;
+    }
     .lede { color: var(--muted); font-size: 18px; }
     .controls { display: flex; flex-wrap: wrap; gap: 16px; margin: 28px 0 12px; }
     label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
@@ -98,6 +99,130 @@
     .heat th, .heat td { border: 1px solid var(--line); padding: 8px; text-align: center; }
     .heat th { font-weight: 600; background: #efe8da; }
     .heat td.thin { color: var(--muted); background: #f7f3eb; }
+    .rank {
+      width: 100%;
+      max-width: 720px;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+    .rank th, .rank td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .rank th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .rank td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .rank tbody tr.clickable { cursor: pointer; }
+    .rank tbody tr.clickable:hover td { background: #f7f3eb; }
+    .rank tr.big-ten td { background: #f3ead8; font-weight: 650; }
+    .rank tr.big-ten.clickable:hover td { background: #ece3cd; }
+    .rank tr.pinned td { box-shadow: inset 3px 0 0 var(--gold); }
+    .rank tr.open td { box-shadow: inset 3px 0 0 var(--ink); }
+    .rank tr.open.pinned td { box-shadow: inset 3px 0 0 var(--ink), inset 6px 0 0 var(--gold); }
+    .roster {
+      margin-top: 12px;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px 12px;
+    }
+    .roster[hidden] { display: none; }
+    .roster-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .roster-top h3 { margin: 0 0 4px; font-size: 18px; }
+    .roster-wrap { overflow: auto; max-height: 420px; margin-top: 8px; }
+    .roster .rank { margin-top: 0; max-width: none; }
+    .roster .rank tbody tr.clickable:hover td { background: #f7f3eb; }
+    .roster-team {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .roster-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fff;
+      object-fit: contain;
+      flex: 0 0 28px;
+    }
+    #conference-wars h2 { font-size: 20px; margin: 32px 0 8px; }
+    #conference-wars > .question { margin-top: 0; }
+    .b1g-bar {
+      height: 8px;
+      background: #efe8da;
+      width: min(160px, 100%);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .b1g-bar > i {
+      display: block;
+      height: 100%;
+      background: var(--gold);
+    }
+    .conf-grid-wrap {
+      overflow: auto;
+      margin-top: 12px;
+      max-width: 100%;
+      max-height: 720px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .conf-grid {
+      border-collapse: collapse;
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .conf-grid th, .conf-grid td {
+      border: 1px solid var(--line);
+      padding: 4px 5px;
+      text-align: center;
+      min-width: 40px;
+    }
+    .conf-grid thead th {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      height: 108px;
+      font-weight: 600;
+      background: #efe8da;
+      color: var(--ink);
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: nowrap;
+    }
+    .conf-grid thead th.corner {
+      writing-mode: horizontal-tb;
+      transform: none;
+      height: auto;
+      min-width: 88px;
+      background: var(--card);
+    }
+    .conf-grid tbody th {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      text-align: right;
+      font-weight: 650;
+      background: var(--card);
+      white-space: nowrap;
+    }
+    .conf-grid td.thin { color: var(--muted); background: #f7f3eb; }
+    .conf-grid td.empty { color: var(--muted); background: #f4f0e6; }
+    .conf-grid tr.big-ten th { background: #f3ead8; }
+    .conf-grid thead th.big-ten { background: #f3ead8; }
     .takeaways {
       list-style: none;
       margin: 20px 0 0;
@@ -194,9 +319,11 @@
     }
     .pct-label { color: var(--muted); font-size: 13px; }
     section { margin-top: 48px; }
-    details { margin-top: 28px; color: var(--muted); }
+    details { margin-top: 16px; color: var(--muted); }
+    details.method + details.method { margin-top: 10px; }
     summary { cursor: pointer; color: var(--ink); font-weight: 650; }
-    .method { font-size: 15px; }
+    .method { font-size: 15px; max-width: 720px; }
+    .method p { margin: 12px 0 0; }
     @media (max-width: 720px) {
       h1 { font-size: 32px; }
       .cards { grid-template-columns: 1fr; }
@@ -209,9 +336,8 @@
 <body>
   <main>
     <header>
-      <div class="kicker">Act 1 · Women's college basketball</div>
-      <h1>How You Play or How Well You Play: Which One Wins?</h1>
-      <p class="lede">Does a team's play style tell you how good it is, once schedule strength is accounted for?</p>
+      <h1>How They Play, How Good They Are, and How Good the Big Ten Really Is</h1>
+      <p class="question">Does a team's play style tell you how good it is, once schedule strength is accounted for?</p>
       <p class="lede">The map. Each dot is one team's season (2017-2026). Farther right means a faster pace than that year's other teams, and higher means more of its shots were threes. Color shows adj_net, the opponent-adjusted rating: green is better than average, red is worse. Click a team to open that season's rates, record, style, and percentiles versus the rest of the country that year.</p>
       <p class="lede">The five styles. Every team-season falls into one of five play styles, based on pace, three-point rate, free-throw rate, assist rate, and offensive rebound rate. Click a style card to highlight those teams and dim the rest.</p>
     </header>
@@ -253,11 +379,68 @@
     </section>
 
     <details class="method">
-      <summary>How this was built</summary>
-      <div id="method"></div>
+      <summary>Style: How They Play</summary>
+      <p>Which games count. The data covers the 2017 to 2026 seasons. Earlier years were dropped because team box scores exist for only a small, mostly power-conference slice of those games. After removing a handful of bad records (ties recorded as 0-0, shot totals that don't add up to the score, and one impossible possession count), 53,920 games remain. A team needs at least 10 regular-season games to appear, which leaves 3,535 team-seasons.</p>
+      <p>Turning box scores into style. Box scores don't say how a team plays, so we estimate it. First we estimate possessions from shots, rebounds, turnovers and free throws. From those we build five rates: pace, three-point attempt rate, free-throw rate, assist rate, and offensive rebound rate. Each rate is compared only with other teams from the same season, so a 2017 team isn't judged against 2026 trends.</p>
+      <p>What we left out. Points, shooting percentage and margin are not part of style, so a style is never defined by how well a team scores. Turnovers are a result rather than a play call, and steals are a defensive trait, so both were left out too.</p>
+      <p>Sorting teams into five styles. A clustering method (K-means) groups team-seasons into five styles based on those five rates. Each team gets the style whose typical profile it sits closest to. The names come from what each group does, not from who wins: Paint &amp; Putbacks, Splash &amp; Retreat, Push the Pace, Slow &amp; Solo, and Pass Masters. The styles blend into one another, so a team near a border could reasonably fit two.</p>
+      <p>The map. Each dot is one team's season. Right means a faster pace and up means more threes. Clicking a style highlights its teams. The five styles aren't the four corners of the chart, because the map shows only two of the five rates.</p>
     </details>
+    <details class="method">
+      <summary>Quality: How Well They Play It</summary>
+      <p>Rating teams without the schedule. Records can mislead. Gardner-Webb went 29-4 in 2023 but played a soft schedule, while NC State went 20-11 against a hard one. To handle this we built our own rating, adj_net, from regular-season scores alone. It is not KenPom or a poll. Every game says the margin should roughly equal the team's strength minus the opponent's strength, plus a home-court edge (about 4.6 points on average). A regression solves for every team's strength at once, so beating weak teams earns little credit and close losses to strong teams cost little.</p>
+      <p>Color on the map. Dot color shows adj_net: green is better than average and red is worse. Position shows how a team plays, and color shows how good it was.</p>
+      <p>Does style matter? The style-against-style table tests this directly. For each pair of styles, it compares actual results with what adj_net and home court would predict. If style mattered beyond team quality, those gaps would be large. They are small, around a point or less, and cells with fewer than 30 games are grayed out. Once quality is known, style adds little.</p>
+    </details>
+
+    <section id="conference-wars">
+      <p class="question">Does the Big Ten's record match its strength?</p>
+      <p class="lede">These charts use the same adj_net as the map color. Nonconference means conference_competition is false: the game is not a league game. Ranking is that rating averaged by conference; the other two views are only the nonconference slice. Season and Conference are the same menus as the map.</p>
+      <div class="controls">
+        <label>Season
+          <select id="conf-season"></select>
+        </label>
+        <label>Conference
+          <select id="conf-conference"></select>
+        </label>
+      </div>
+      <h2>Conference ranking</h2>
+      <p class="lede">Conferences ordered by mean adj_net, the same rating as the map color. The count is eligible team-seasons (10+ regular-season games). All seasons pools 2017–2026, so a league can look like 100+ teams; pick one year to see that season’s roster size. Click a conference to list its teams, most regular-season wins first. The Big Ten row is marked. Conference highlights a league; it does not hide the others. This is not a win-percentage table.</p>
+      <table class="rank" id="conf-rank"></table>
+      <aside class="roster" id="conf-roster" hidden></aside>
+
+      <h2>Big Ten vs everyone</h2>
+      <p class="lede">Nonconference games only. Each row is an opponent conference. Win percentage and average margin are from the Big Ten’s side. Use Site to see whether a strong record is mostly home games. Season follows the menu above this section.</p>
+      <div class="controls">
+        <label>Site
+          <select id="b1g-site">
+            <option value="all">All sites</option>
+            <option value="home">Home</option>
+            <option value="away">Away</option>
+            <option value="neutral">Neutral</option>
+          </select>
+        </label>
+      </div>
+      <table class="rank" id="b1g-vs"></table>
+
+      <h2>Conference against conference</h2>
+      <p class="lede">Nonconference games only. Color is the row’s win percentage; the number is games. The Big Ten row and column sit first. The diagonal is empty because a conference does not play itself in nonconference. This is not the style-against-style table: it is actual wins, not leftover after adj_net.</p>
+      <p class="axis-note" id="conf-grid-note"></p>
+      <div class="conf-grid-wrap">
+        <table class="conf-grid" id="conf-grid"></table>
+      </div>
+
+      <details class="method">
+        <summary>Conference: How Strong the League Is</summary>
+        <p>No new rating. Conference rank is the mean adj_net of eligible teams in that league that season — the same rating as the map color. If that rating changes, these tables change with it. It is not KenPom, a poll, or a win-percentage ranking.</p>
+        <p>Conference from that season’s id, not from the teams file. A team’s league is the conference id on its games that year, named from rows where groups_id and groups_name are both filled. West Virginia 2026 stays Big 12. A 2024 USC / Washington / Oregon / UCLA season is Big Ten, because that is when those ids say they joined. When a league renamed, the label is the name used that year: Colonial Athletic Association, then Coastal Athletic Association; American Athletic Conference, then American Conference.</p>
+        <p>Five ESPN holes had no conference name. Those team-seasons are labeled by hand: Hartford 2023 Independent, Texas A&amp;M–Corpus Christi 2023 Southland, Chicago State 2023–24 Independent, Dayton 2024 Atlantic 10.</p>
+        <p>Missing conference ids. 2,124 regular-season games are dropped from the conference tables because one side has no conference name, often a non-D1 opponent. Those games still feed adj_net on the map.</p>
+        <p>Nonconference means conference_competition is false. Only those games, with both sides named, enter Big Ten vs everyone and the conference grid (17,755 games). Conference games still feed adj_net. A conference does not play itself in that grid, so the diagonal is empty. Cells with fewer than 30 games are gray on All seasons; a single year uses 8 because almost no pair reaches 30.</p>
+      </details>
+    </section>
   </main>
-  <script src="data.js?v=noring"></script>
+  <script src="data.js?v=rosterlogos"></script>
   <script>
     const data = window.ACT1;
     const seasonEl = document.getElementById("season");
@@ -317,6 +500,12 @@
     addOption(confEl, "all", "All conferences");
     data.conferences.forEach((name) => addOption(confEl, name, name));
     seasonEl.value = "all";
+    const confSeasonEl = document.getElementById("conf-season");
+    const confConfEl = document.getElementById("conf-conference");
+    [...seasonEl.options].forEach((opt) => addOption(confSeasonEl, opt.value, opt.text));
+    [...confEl.options].forEach((opt) => addOption(confConfEl, opt.value, opt.text));
+    confSeasonEl.value = seasonEl.value;
+    confConfEl.value = confEl.value;
 
     // Act 1.md Step 4: bounds from the full cloud, never from the highlighted
     // style. Clicking a card filters color, it does not zoom or paint quadrants.
@@ -369,7 +558,7 @@
       ctx.lineTo(px(0), height - pad);
       ctx.stroke();
       ctx.fillStyle = "#5e584e";
-      ctx.font = "18px Segoe UI, sans-serif";
+      ctx.font = '18px "Avenir Next LT Pro", "Avenir Next", Avenir, "Helvetica Neue", sans-serif';
       ctx.fillText(data.axes.x, pad, height - 18);
       ctx.save();
       ctx.translate(20, height - pad);
@@ -529,30 +718,6 @@
       document.getElementById("heat").innerHTML = html;
     }
 
-    function drawMethod() {
-      const drops = data.method.drops || {};
-      const dropList = (drops.steps || []).filter((item) => item.games_removed)
-        .map((item) => item.rule.replaceAll("_", " ") + " (" + item.games_removed + ")")
-        .join("; ");
-      const lines = [
-        "The question is whether teams that play the same way still win the same way after the schedule is taken out. Style is how they play. Color (adj_net) is how good they were. Shooting percentage and point margin are not in the style.",
-        "Seasons 2017–2026 only. 2006–2016 were dropped because team box scores exist for only a sliver of those games. Regular-season games enter the ratings and the clusters. Postseason stays in the cleaned file and is left off this page. A team-season needs at least " +
-          data.method.min_games + " cleaned regular-season games to appear. " +
-          (data.method.eligible_team_seasons || "") + " team-seasons qualify. " +
-          (drops.games_kept || "") + " games kept after the freeze" +
-          (dropList ? " (removed: " + dropList + ")" : "") + ".",
-        "Possessions = FGA − OREB + TO + 0.44 × FTA. Pace is possessions per 40 minutes, with five extra minutes for each overtime.",
-        "The five offensive style rates are pace, three-point attempt rate (3PA / FGA), free-throw rate (FTA / FGA), assist rate (AST / FGM), and offensive rebound rate (OREB / (OREB + opponent DREB)). They are totaled for the season, then compared with other teams in that same season (z-scores). Points, field-goal percentage, and margin are left out so a style is not defined by how efficient it is. Turnover rate is left out because turnovers are a result, not a play call. Steal rate is left out because steals are defense. The map plots pace against three-point rate; click a style to highlight it. The five styles are not the four corners of the chart.",
-        "adj_net is our simple rating on regular-season scores, not KenPom or a poll. For each game, margin ≈ team strength − opponent strength + home court (home court is 0 on a neutral floor). Ridge regression estimates every team at once. Good and bad are outputs from the scores. Example: Gardner-Webb 2023 went 29–4 but sits near +9 because the Big South slate was soft; NC State 2023 went 20–11 but sits near +19 because the ACC slate was hard. The average home edge across seasons is " +
-          data.method.home_edge_points + " points.",
-        "K-means on those five z-scores, locked at five named styles (silhouette " +
-          data.method.silhouette + "). Names come from the cluster centers, not from who wins: Paint & Putbacks, Splash & Retreat, Push the Pace, Slow & Solo, and Pass Masters.",
-        "The heatmap subtracts the win probability expected from the two adj_net ratings and home court. Cells under " +
-          data.method.heatmap_min + " games are gray."
-      ];
-      document.getElementById("method").innerHTML = lines.map((line) => "<p>" + line + "</p>").join("");
-    }
-
     function sameTeam(a, b) {
       return a && b && a.team_id === b.team_id && a.season === b.season;
     }
@@ -706,13 +871,271 @@
       openDossier(best.team);
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && selected) closeDossier();
+      if (event.key !== "Escape") return;
+      if (selected) {
+        closeDossier();
+        return;
+      }
+      if (openConference) closeConferenceRoster();
     });
-    seasonEl.addEventListener("change", draw);
-    confEl.addEventListener("change", draw);
+    function drawConferenceRank() {
+      const table = document.getElementById("conf-rank");
+      const rows = (data.conference_rank || []).filter((row) => String(row.season) === String(seasonEl.value));
+      if (!rows.length) {
+        table.innerHTML = "<tbody><tr><td>No conference ranking for this season.</td></tr></tbody>";
+        return;
+      }
+      const sorted = rows.slice().sort((a, b) => b.adj_net - a.adj_net);
+      const countLabel = seasonEl.value === "all" ? "Team-seasons" : "Teams";
+      let html = "<thead><tr><th>Rank</th><th>Conference</th><th class='num'>" + countLabel + "</th><th class='num'>Mean adj_net</th><th class='num'>Spread</th></tr></thead><tbody>";
+      sorted.forEach((row, i) => {
+        const sign = row.adj_net > 0 ? "+" : "";
+        const pinned = confEl.value !== "all" && row.conference === confEl.value;
+        const open = openConference === row.conference;
+        html += "<tr class='clickable" +
+          (row.big_ten ? " big-ten" : "") +
+          (pinned ? " pinned" : "") +
+          (open ? " open" : "") +
+          "' data-conference='" + row.conference.replace(/'/g, "&#39;") + "'>" +
+          "<td class='num'>" + (i + 1) + "</td>" +
+          "<td>" + row.conference + "</td>" +
+          "<td class='num'>" + row.teams + "</td>" +
+          "<td class='num'>" + sign + row.adj_net.toFixed(1) + "</td>" +
+          "<td class='num'>" + row.spread.toFixed(1) + "</td>" +
+          "</tr>";
+      });
+      html += "</tbody>";
+      table.innerHTML = html;
+    }
+
+    const rosterEl = document.getElementById("conf-roster");
+    let openConference = null;
+
+    function conferenceRoster(conference) {
+      return data.teams.filter((team) => {
+        if (team.conference !== conference) return false;
+        if (seasonEl.value !== "all" && String(team.season) !== String(seasonEl.value)) return false;
+        return true;
+      }).slice().sort((a, b) => {
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        const aPct = a.games ? a.wins / a.games : 0;
+        const bPct = b.games ? b.wins / b.games : 0;
+        if (bPct !== aPct) return bPct - aPct;
+        return b.adj_net - a.adj_net;
+      });
+    }
+
+    function closeConferenceRoster() {
+      openConference = null;
+      rosterEl.hidden = true;
+      rosterEl.innerHTML = "";
+      drawConferenceRank();
+    }
+
+    function drawConferenceRoster() {
+      if (!openConference) {
+        rosterEl.hidden = true;
+        rosterEl.innerHTML = "";
+        return;
+      }
+      const teams = conferenceRoster(openConference);
+      const allSeasons = seasonEl.value === "all";
+      const countLabel = allSeasons ? "team-seasons" : "teams";
+      const seasonNote = allSeasons
+        ? "Each season is its own row. Most regular-season wins first."
+        : "Season " + seasonEl.value + ". Most regular-season wins first.";
+      if (!teams.length) {
+        rosterEl.hidden = false;
+        rosterEl.innerHTML =
+          "<div class='roster-top'>" +
+            "<div><h3>" + openConference + "</h3>" +
+            "<p class='dossier-meta'>No eligible teams for these filters.</p></div>" +
+            "<button type='button' class='dossier-close' id='conf-roster-close'>Close</button>" +
+          "</div>";
+        document.getElementById("conf-roster-close").addEventListener("click", closeConferenceRoster);
+        return;
+      }
+      let html =
+        "<div class='roster-top'>" +
+          "<div><h3>" + openConference + "</h3>" +
+          "<p class='dossier-meta'>" + teams.length + " " + countLabel +
+            ". " + seasonNote + " Click a team to open it on the map.</p></div>" +
+          "<button type='button' class='dossier-close' id='conf-roster-close'>Close</button>" +
+        "</div>" +
+        "<div class='roster-wrap'><table class='rank'><thead><tr>" +
+          "<th class='num'>#</th><th>Team</th>" +
+          (allSeasons ? "<th class='num'>Season</th>" : "") +
+          "<th class='num'>Record</th><th class='num'>Win %</th>" +
+          "<th class='num'>adj_net</th><th>Style</th>" +
+        "</tr></thead><tbody>";
+      teams.forEach((team, i) => {
+        const pct = team.games ? Math.round(100 * team.wins / team.games) : 0;
+        const sign = team.adj_net > 0 ? "+" : "";
+        const mark = logoUrl(team);
+        const logoHtml = mark ? "<img class='roster-logo' src='" + mark + "' alt=''>" : "";
+        html += "<tr class='clickable' data-team-id='" + team.team_id +
+          "' data-season='" + team.season + "'>" +
+          "<td class='num'>" + (i + 1) + "</td>" +
+          "<td><span class='roster-team'>" + logoHtml + team.name + "</span></td>" +
+          (allSeasons ? "<td class='num'>" + team.season + "</td>" : "") +
+          "<td class='num'>" + team.wins + "–" + team.losses + "</td>" +
+          "<td class='num'>" + pct + "%</td>" +
+          "<td class='num'>" + sign + team.adj_net.toFixed(1) + "</td>" +
+          "<td>" + team.style + "</td>" +
+          "</tr>";
+      });
+      html += "</tbody></table></div>";
+      rosterEl.hidden = false;
+      rosterEl.innerHTML = html;
+      document.getElementById("conf-roster-close").addEventListener("click", closeConferenceRoster);
+    }
+
+    function toggleConferenceRoster(conference) {
+      if (openConference === conference) {
+        closeConferenceRoster();
+        return;
+      }
+      openConference = conference;
+      drawConferenceRank();
+      drawConferenceRoster();
+      rosterEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.getElementById("conf-rank").addEventListener("click", (event) => {
+      const row = event.target.closest("tr[data-conference]");
+      if (!row) return;
+      toggleConferenceRoster(row.getAttribute("data-conference"));
+    });
+
+    rosterEl.addEventListener("click", (event) => {
+      const row = event.target.closest("tr[data-team-id]");
+      if (!row) return;
+      const teamId = Number(row.getAttribute("data-team-id"));
+      const season = Number(row.getAttribute("data-season"));
+      const team = data.teams.find((item) => item.team_id === teamId && item.season === season);
+      if (!team) return;
+      openDossier(team);
+      dossier.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    const b1gSiteEl = document.getElementById("b1g-site");
+    function drawBigTenVs() {
+      const table = document.getElementById("b1g-vs");
+      const rows = (data.big_ten_vs || []).filter((row) =>
+        String(row.season) === String(seasonEl.value) && row.site === b1gSiteEl.value
+      );
+      if (!rows.length) {
+        table.innerHTML = "<tbody><tr><td>No Big Ten nonconference games for these filters.</td></tr></tbody>";
+        return;
+      }
+      const sorted = rows.slice().sort((a, b) => b.win_pct - a.win_pct || b.games - a.games);
+      let html = "<thead><tr><th>Opponent</th><th>Win rate</th><th class='num'>Win %</th><th class='num'>Avg margin</th><th class='num'>Games</th></tr></thead><tbody>";
+      sorted.forEach((row) => {
+        const pct = Math.round(row.win_pct * 100);
+        const sign = row.margin > 0 ? "+" : "";
+        html += "<tr>" +
+          "<td>" + row.opponent + "</td>" +
+          "<td><div class='b1g-bar' aria-hidden='true'><i style='width:" + pct + "%'></i></div></td>" +
+          "<td class='num'>" + pct + "%</td>" +
+          "<td class='num'>" + sign + row.margin.toFixed(1) + "</td>" +
+          "<td class='num'>" + row.games + "</td>" +
+          "</tr>";
+      });
+      html += "</tbody>";
+      table.innerHTML = html;
+    }
+
+    function winColor(winPct, thin) {
+      if (thin) return "";
+      const t = Math.max(-1, Math.min(1, (winPct - 0.5) / 0.5));
+      const end = t >= 0 ? [31, 107, 74] : [140, 52, 42];
+      const u = Math.abs(t) * 0.62;
+      const mix = end.map((channel) => Math.round(255 * (1 - u) + channel * u));
+      return "background: rgb(" + mix.join(",") + ")";
+    }
+
+    function drawConferenceMatrix() {
+      const table = document.getElementById("conf-grid");
+      const note = document.getElementById("conf-grid-note");
+      const mins = data.conference_matrix_min || { all: 30, season: 8 };
+      const minGames = seasonEl.value === "all" ? mins.all : mins.season;
+      const order = (data.conference_matrix_order || [])
+        .filter((row) => String(row.season) === String(seasonEl.value))
+        .slice()
+        .sort((a, b) => a.position - b.position);
+      if (!order.length) {
+        table.innerHTML = "<tbody><tr><td>No conference grid for this season.</td></tr></tbody>";
+        note.textContent = "";
+        return;
+      }
+      note.textContent = seasonEl.value === "all"
+        ? "Gray cells have fewer than " + minGames + " games, the same cutoff as the style table."
+        : "A single year is too thin for a 30-game cutoff. Gray cells have fewer than " + minGames + " games.";
+      const names = order.map((row) => row.conference);
+      const shorts = {};
+      order.forEach((row) => { shorts[row.conference] = row.short; });
+      const lookup = new Map();
+      (data.conference_matrix || []).forEach((cell) => {
+        if (String(cell.season) !== String(seasonEl.value)) return;
+        lookup.set(cell.row + "|" + cell.col, cell);
+      });
+      let html = "<thead><tr><th class='corner'>Row \\ col</th>";
+      names.forEach((name) => {
+        html += "<th class='" + (name === "Big Ten Conference" ? "big-ten" : "") +
+          "' title='" + name + "'>" + (shorts[name] || name) + "</th>";
+      });
+      html += "</tr></thead><tbody>";
+      names.forEach((rowName) => {
+        html += "<tr class='" + (rowName === "Big Ten Conference" ? "big-ten" : "") + "'>" +
+          "<th title='" + rowName + "'>" + (shorts[rowName] || rowName) + "</th>";
+        names.forEach((colName) => {
+          if (rowName === colName) {
+            html += "<td class='empty' title='No nonconference games within a conference'>—</td>";
+            return;
+          }
+          const cell = lookup.get(rowName + "|" + colName);
+          if (!cell) {
+            html += "<td class='empty'>—</td>";
+            return;
+          }
+          const thin = cell.games < minGames;
+          const pct = Math.round(cell.win_pct * 100);
+          html += "<td class='" + (thin ? "thin" : "") + "' style='" + winColor(cell.win_pct, thin) +
+            "' title='" + rowName + " vs " + colName + ": " + pct + "% in " + cell.games + " games'>" +
+            (thin ? cell.games : pct + "%<br>" + cell.games) +
+            "</td>";
+        });
+        html += "</tr>";
+      });
+      html += "</tbody>";
+      table.innerHTML = html;
+    }
+
+    function setSeason(value) {
+      seasonEl.value = value;
+      confSeasonEl.value = value;
+      draw();
+      drawConferenceRank();
+      drawConferenceRoster();
+      drawBigTenVs();
+      drawConferenceMatrix();
+    }
+    function setConference(value) {
+      confEl.value = value;
+      confConfEl.value = value;
+      draw();
+      drawConferenceRank();
+    }
+    seasonEl.addEventListener("change", () => setSeason(seasonEl.value));
+    confSeasonEl.addEventListener("change", () => setSeason(confSeasonEl.value));
+    confEl.addEventListener("change", () => setConference(confEl.value));
+    confConfEl.addEventListener("change", () => setConference(confConfEl.value));
+    b1gSiteEl.addEventListener("change", drawBigTenVs);
     draw();
     drawHeat();
-    drawMethod();
+    drawConferenceRank();
+    drawBigTenVs();
+    drawConferenceMatrix();
   </script>
 </body>
 </html>
