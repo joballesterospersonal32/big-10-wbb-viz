@@ -14,6 +14,7 @@
       --card: #fffaf2;
       --neg: #8c342a;
       --pos: #1f6b4a;
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
     body {
@@ -44,9 +45,11 @@
       border: 1px solid var(--line);
       padding: 8px 10px;
       min-width: 220px;
+      border-radius: var(--radius);
     }
     .stage { position: relative; background: var(--card); border: 1px solid var(--line); }
     canvas { width: 100%; height: auto; display: block; cursor: crosshair; }
+    canvas.over { cursor: pointer; }
     .tip {
       position: absolute;
       pointer-events: none;
@@ -57,6 +60,7 @@
       padding: 10px 12px;
       font-size: 13px;
       line-height: 1.4;
+      border-radius: var(--radius);
     }
     .tip strong { display: block; font-size: 14px; }
     .tip-logo {
@@ -69,13 +73,18 @@
       object-fit: contain;
     }
     .legend { display: flex; gap: 18px; align-items: center; color: var(--muted); font-size: 13px; margin: 8px 0 4px; }
-    .swatch { width: 120px; height: 10px; background: linear-gradient(90deg, var(--neg), #e8e0d0, var(--pos)); }
+    .swatch { width: 120px; height: 10px; background: linear-gradient(90deg, var(--neg), #e8e0d0, var(--pos)); border-radius: 999px; }
     .axis-note { color: var(--muted); font-size: 13px; margin-top: 8px; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
     .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
       text-align: left;
       background: var(--card);
       border: 1px solid var(--line);
+      border-radius: var(--radius);
       padding: 14px 16px;
       cursor: pointer;
       color: inherit;
@@ -114,6 +123,76 @@
       background: var(--gold);
     }
     .takeaways strong { font-weight: 650; }
+    .dossier {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px 16px;
+    }
+    .dossier[hidden] { display: none; }
+    .dossier-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .dossier-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #fff;
+      object-fit: contain;
+      flex: 0 0 56px;
+    }
+    .dossier-head { flex: 1; min-width: 0; }
+    .dossier-head h2 { margin: 0 0 4px; font-size: 22px; }
+    .dossier-meta { color: var(--muted); font-size: 15px; margin: 0 0 4px; }
+    .dossier-close {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: var(--radius);
+    }
+    .dossier-rates {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+    .dossier-rates th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0 10px 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .dossier-rates td {
+      padding: 10px 12px 10px 0;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .dossier-rates tr:last-child td { border-bottom: none; }
+    .dossier-rates .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bar {
+      height: 8px;
+      background: #efe8da;
+      width: min(220px, 100%);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      background: var(--gold);
+    }
+    .pct-label { color: var(--muted); font-size: 13px; }
     section { margin-top: 48px; }
     details { margin-top: 28px; color: var(--muted); }
     summary { cursor: pointer; color: var(--ink); font-weight: 650; }
@@ -133,7 +212,7 @@
       <div class="kicker">Act 1 · Women's college basketball</div>
       <h1>How You Play or How Well You Play: Which One Wins?</h1>
       <p class="lede">Does a team's play style tell you how good it is, once schedule strength is accounted for?</p>
-      <p class="lede">The map. Each dot is one team's season (2017-2026). Farther right means a faster pace than that year's other teams, and higher means more of its shots were threes. Color shows adj_net, the opponent-adjusted rating: green is better than average, red is worse.</p>
+      <p class="lede">The map. Each dot is one team's season (2017-2026). Farther right means a faster pace than that year's other teams, and higher means more of its shots were threes. Color shows adj_net, the opponent-adjusted rating: green is better than average, red is worse. Click a team to open that season's rates, record, style, and percentiles versus the rest of the country that year.</p>
       <p class="lede">The five styles. Every team-season falls into one of five play styles, based on pace, three-point rate, free-throw rate, assist rate, and offensive rebound rate. Click a style card to highlight those teams and dim the rest.</p>
     </header>
 
@@ -154,9 +233,10 @@
       <div class="tip" id="tip"></div>
     </div>
     <p class="axis-note" id="axis-note"></p>
+    <aside class="dossier" id="dossier" hidden></aside>
 
     <section>
-      <h2>The styles</h2>
+      <h2>The Styles</h2>
       <p class="lede">Click a style to highlight those team-seasons on the same pace-and-threes map. The five styles are not the four corners of this chart. Counts follow the season and conference filters.</p>
       <div class="cards" id="cards"></div>
     </section>
@@ -186,7 +266,14 @@
     const tip = document.getElementById("tip");
     const ctx = canvas.getContext("2d");
     let activeStyle = null;
+    let selected = null;
     let drawn = [];
+    const dossier = document.getElementById("dossier");
+    const peersBySeason = new Map();
+    data.teams.forEach((team) => {
+      if (!peersBySeason.has(team.season)) peersBySeason.set(team.season, []);
+      peersBySeason.get(team.season).push(team);
+    });
     const logoImgs = new Map();
     let logoRedrawTimer = null;
 
@@ -348,6 +435,16 @@
         else paintDot(dot, colorFor(dot.team.adj_net), 5, null);
       });
       drawn = fgDots.concat(bgDots);
+      if (selected) {
+        const mark = drawn.find((dot) => sameTeam(dot.team, selected));
+        if (mark) {
+          ctx.beginPath();
+          ctx.arc(mark.x, mark.y, (mark.r || 6) + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = "#1c1915";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      }
       let countNote = teams.length + " team-seasons shown.";
       if (activeStyle) {
         countNote = foreground.length + " " + activeStyle + " team-seasons highlighted of " + teams.length + ".";
@@ -456,7 +553,11 @@
       document.getElementById("method").innerHTML = lines.map((line) => "<p>" + line + "</p>").join("");
     }
 
-    canvas.addEventListener("mousemove", (event) => {
+    function sameTeam(a, b) {
+      return a && b && a.team_id === b.team_id && a.season === b.season;
+    }
+
+    function hitAt(event) {
       const rect = canvas.getBoundingClientRect();
       const x = (event.clientX - rect.left) * (canvas.width / rect.width);
       const y = (event.clientY - rect.top) * (canvas.height / rect.height);
@@ -481,10 +582,97 @@
           bestDist = dist;
         }
       });
+      return best;
+    }
+
+    function pctRank(value, values) {
+      const pool = values.filter((item) => item != null && !Number.isNaN(item));
+      if (!pool.length || value == null || Number.isNaN(value)) return null;
+      const below = pool.filter((item) => item < value).length;
+      return Math.round(100 * below / pool.length);
+    }
+
+    function ordinal(n) {
+      const v = n % 100;
+      if (v >= 11 && v <= 13) return n + "th";
+      const last = n % 10;
+      if (last === 1) return n + "st";
+      if (last === 2) return n + "nd";
+      if (last === 3) return n + "rd";
+      return n + "th";
+    }
+
+    function rateText(value, kind) {
+      if (value == null) return "–";
+      if (kind === "pace") return value.toFixed(1) + " poss/40";
+      if (kind === "adj") {
+        const sign = value > 0 ? "+" : "";
+        return sign + value.toFixed(1);
+      }
+      return Math.round(value * 100) + "%";
+    }
+
+    function pctCell(pct) {
+      if (pct == null) return "<span class='pct-label'>–</span>";
+      return "<div class='bar' aria-hidden='true'><i style='width:" + pct + "%'></i></div>" +
+        "<div class='pct-label'>" + ordinal(pct) + " percentile that season</div>";
+    }
+
+    function closeDossier() {
+      selected = null;
+      dossier.hidden = true;
+      dossier.innerHTML = "";
+      draw();
+    }
+
+    function openDossier(team) {
+      selected = team;
+      const peers = peersBySeason.get(team.season) || [];
+      const styleCard = data.styles.find((item) => item.name === team.style);
+      const styleCount = peers.filter((row) => row.style === team.style).length;
+      const mark = logoUrl(team);
+      const rows = [
+        ["Pace", rateText(team.pace, "pace"), pctRank(team.pace, peers.map((row) => row.pace))],
+        ["Three-point rate", rateText(team.three_rate, "pct"), pctRank(team.three_rate, peers.map((row) => row.three_rate))],
+        ["Free-throw rate", rateText(team.ft_rate, "pct"), pctRank(team.ft_rate, peers.map((row) => row.ft_rate))],
+        ["Assist rate", rateText(team.ast_rate, "pct"), pctRank(team.ast_rate, peers.map((row) => row.ast_rate))],
+        ["Offensive rebound rate", rateText(team.oreb_rate, "pct"), pctRank(team.oreb_rate, peers.map((row) => row.oreb_rate))],
+        ["Adjusted margin", rateText(team.adj_net, "adj"), pctRank(team.adj_net, peers.map((row) => row.adj_net))]
+      ];
+      const logoHtml = mark ? "<img class='dossier-logo' src='" + mark + "' alt=''>" : "";
+      dossier.hidden = false;
+      dossier.innerHTML =
+        "<div class='dossier-top'>" +
+          logoHtml +
+          "<div class='dossier-head'>" +
+            "<h2>" + team.name + "</h2>" +
+            "<p class='dossier-meta'>Season " + team.season + " · " + team.conference + "</p>" +
+            "<p class='dossier-meta'>" + team.wins + "–" + team.losses +
+              " in " + team.games + " games · " + team.style + "</p>" +
+            "<p class='dossier-meta'>" + styleCount + " " + team.style +
+              " team-seasons in " + team.season + ". Percentiles are among " +
+              peers.length + " teams that year, not across 2017–2026.</p>" +
+            (styleCard ? "<p class='dossier-meta'>" + styleCard.sentences.filter((line) => !line.startsWith("Example:")).join(" ") + "</p>" : "") +
+          "</div>" +
+          "<button type='button' class='dossier-close' id='dossier-close'>Close</button>" +
+        "</div>" +
+        "<table class='dossier-rates'><thead><tr><th>Measure</th><th>This team</th><th>Vs that season</th></tr></thead><tbody>" +
+        rows.map((row) =>
+          "<tr><td>" + row[0] + "</td><td class='num'>" + row[1] + "</td><td>" + pctCell(row[2]) + "</td></tr>"
+        ).join("") +
+        "</tbody></table>";
+      document.getElementById("dossier-close").addEventListener("click", closeDossier);
+      draw();
+    }
+
+    canvas.addEventListener("mousemove", (event) => {
+      const best = hitAt(event);
+      canvas.classList.toggle("over", Boolean(best));
       if (!best) {
         tip.style.display = "none";
         return;
       }
+      const rect = canvas.getBoundingClientRect();
       const team = best.team;
       tip.style.display = "block";
       tip.style.left = Math.min(event.clientX - rect.left + 14, rect.width - 240) + "px";
@@ -501,9 +689,25 @@
         team.wins + "–" + team.losses + " · adjusted " + team.adj_net.toFixed(1) + "<br>" +
         "Pace " + team.pace.toFixed(1) + " · threes " + threes +
         " · assists " + ast + "<br>" +
-        "FT rate " + ft + " · offensive glass " + oreb;
+        "FT rate " + ft + " · offensive glass " + oreb +
+        "<br>Click for percentiles";
     });
-    canvas.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    canvas.addEventListener("mouseleave", () => {
+      tip.style.display = "none";
+      canvas.classList.remove("over");
+    });
+    canvas.addEventListener("click", (event) => {
+      const best = hitAt(event);
+      if (!best) {
+        if (selected) closeDossier();
+        return;
+      }
+      tip.style.display = "none";
+      openDossier(best.team);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && selected) closeDossier();
+    });
     seasonEl.addEventListener("change", draw);
     confEl.addEventListener("change", draw);
     draw();
