@@ -15,7 +15,7 @@
       --neg: #8c342a;
       --pos: #1f6b4a;
       --radius: 12px;
-      --font: "Avenir Next LT Pro", "Avenir Next", Avenir, "Helvetica Neue", sans-serif;
+      --font: "Segoe UI", "Helvetica Neue", sans-serif;
     }
     * { box-sizing: border-box; }
     body {
@@ -37,6 +37,25 @@
       margin: 0 0 10px;
     }
     .lede { color: var(--muted); font-size: 18px; }
+    .overview {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px 6px;
+      margin: 0 0 16px;
+    }
+    .overview-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+      margin: 0 0 8px;
+    }
+    .overview p {
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
     .controls { display: flex; flex-wrap: wrap; gap: 16px; margin: 28px 0 12px; }
     label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
     select {
@@ -337,8 +356,14 @@
   <main>
     <header>
       <h1>How They Play, How Good They Are, and How Good the Big Ten Really Is</h1>
-      <p class="question">Does a team's play style tell you how good it is, once schedule strength is accounted for?</p>
-      <p class="lede">The map. Each dot is one team's season (2017-2026). Farther right means a faster pace than that year's other teams, and higher means more of its shots were threes. Color shows adj_net, the opponent-adjusted rating: green is better than average, red is worse. Click a team to open that season's rates, record, style, and percentiles versus the rest of the country that year.</p>
+      <aside class="overview">
+        <p class="overview-label">Overview</p>
+        <p>This dashboard looks at women's college basketball from 2017 to 2026. It shows how teams play, how good they are once schedule strength is accounted for, and how the Big Ten compares with other conferences. It answers two questions:</p>
+        <p>Does a team's play style tell you how good it is, once schedule strength is accounted for?</p>
+        <p>Does the Big Ten's record match its strength?</p>
+      </aside>
+      <p class="question">Style of Play</p>
+      <p class="lede">The map. Each dot is one team's season (2017-2026). Farther right means a faster pace than that year's other teams, and higher means more of its shots were threes. Color shows adjusted net, the opponent-adjusted rating: green is better than average, red is worse. Click a team to open that season's rates, record, style, and percentiles versus the rest of the country that year.</p>
       <p class="lede">The five styles. Every team-season falls into one of five play styles, based on pace, three-point rate, free-throw rate, assist rate, and offensive rebound rate. Click a style card to highlight those teams and dim the rest.</p>
     </header>
 
@@ -368,8 +393,8 @@
     </section>
 
     <section>
-      <h2>Style against style</h2>
-      <p class="lede">Each cell is the win rate minus the win rate expected from the two adj_net ratings and home court. This table uses every regular season.</p>
+      <h2>Style Against Style</h2>
+      <p class="lede">Each cell is the win rate minus the win rate expected from the two adjusted net ratings and home court. This table uses every regular season.</p>
       <table class="heat" id="heat"></table>
       <ul class="takeaways">
         <li><strong>Style barely moves the needle.</strong> After opponent-adjusted rating and home court are removed, the typical cell is only 0.6 percentage points away from what the ratings already predicted (50,497 regular-season games).</li>
@@ -388,30 +413,34 @@
     </details>
     <details class="method">
       <summary>Quality: How Well They Play It</summary>
-      <p>Rating teams without the schedule. Records can mislead. Gardner-Webb went 29-4 in 2023 but played a soft schedule, while NC State went 20-11 against a hard one. To handle this we built our own rating, adj_net, from regular-season scores alone. It is not KenPom or a poll. Every game says the margin should roughly equal the team's strength minus the opponent's strength, plus a home-court edge (about 4.6 points on average). A regression solves for every team's strength at once, so beating weak teams earns little credit and close losses to strong teams cost little.</p>
-      <p>Color on the map. Dot color shows adj_net: green is better than average and red is worse. Position shows how a team plays, and color shows how good it was.</p>
-      <p>Does style matter? The style-against-style table tests this directly. For each pair of styles, it compares actual results with what adj_net and home court would predict. If style mattered beyond team quality, those gaps would be large. They are small, around a point or less, and cells with fewer than 30 games are grayed out. Once quality is known, style adds little.</p>
+      <p>Rating teams without the schedule. Records can mislead. Gardner-Webb went 29-4 in 2023 but played a soft schedule, while NC State went 20-11 against a hard one. To handle this we built our own rating, adjusted net, from regular-season scores alone. It is not KenPom or a poll. Every game says the margin should roughly equal the team's strength minus the opponent's strength, plus a home-court edge (about 4.6 points on average). A regression solves for every team's strength at once, so beating weak teams earns little credit and close losses to strong teams cost little.</p>
+      <p>Color on the map. Dot color shows adjusted net: green is better than average and red is worse. Position shows how a team plays, and color shows how good it was.</p>
+      <p>Does style matter? The style-against-style table tests this directly. For each pair of styles, it compares actual results with what adjusted net and home court would predict. If style mattered beyond team quality, those gaps would be large. They are small, around a point or less, and cells with fewer than 30 games are grayed out. Once quality is known, style adds little.</p>
     </details>
 
     <section id="conference-wars">
-      <p class="question">Does the Big Ten's record match its strength?</p>
-      <p class="lede">These charts use the same adj_net as the map color. Nonconference means conference_competition is false: the game is not a league game. Ranking is that rating averaged by conference; the other two views are only the nonconference slice. Season and Conference are the same menus as the map.</p>
+      <p class="question">How the Big Ten Measures Up</p>
+      <p class="lede">Each conference is ranked by the average adjusted net of its teams, the same rating that colors the map. Higher means a stronger league. With all seasons selected, counts add up every team across 2017 to 2026.</p>
       <div class="controls">
         <label>Season
           <select id="conf-season"></select>
         </label>
-        <label>Conference
-          <select id="conf-conference"></select>
-        </label>
       </div>
-      <h2>Conference ranking</h2>
-      <p class="lede">Conferences ordered by mean adj_net, the same rating as the map color. The count is eligible team-seasons (10+ regular-season games). All seasons pools 2017–2026, so a league can look like 100+ teams; pick one year to see that season’s roster size. Click a conference to list its teams, most regular-season wins first. The Big Ten row is marked. Conference highlights a league; it does not hide the others. This is not a win-percentage table.</p>
+      <h2>Conference Ranking</h2>
+      <p class="lede">Conferences ordered by mean adjusted net, the same rating as the map color. The count is eligible team-seasons (10+ regular-season games). All seasons pools 2017–2026, so a league can look like 100+ teams; pick one year to see that season’s roster size. Click a conference to list its teams, most regular-season wins first. Mean adjusted net is the average opponent-adjusted rating of a league's teams; higher means a stronger league. The Big Ten's mean adjusted net is +12.3, so its typical team is about 12 points better than an average team.</p>
       <table class="rank" id="conf-rank"></table>
+      <ul class="takeaways">
+        <li><strong>The Big Ten is a top-five league.</strong> Across 2017–2026 its mean adjusted net is +12.3, fifth behind the SEC, Big 12, Pac-12, and ACC, and about 12 points better than an average team.</li>
+        <li><strong>The drop after the power conferences is steep.</strong> Fifth (Big Ten, +12.3) to sixth (Big East, +7.8) is a 4.5-point gap, larger than the entire spread from the Big Ten up to the SEC.</li>
+      </ul>
       <aside class="roster" id="conf-roster" hidden></aside>
 
-      <h2>Big Ten vs everyone</h2>
-      <p class="lede">Nonconference games only. Each row is an opponent conference. Win percentage and average margin are from the Big Ten’s side. Use Site to see whether a strong record is mostly home games. Season follows the menu above this section.</p>
+      <h2>Big Ten vs Everyone</h2>
+      <p class="lede">This chart covers nonconference games only. Each row is an opposing conference, with win percentage and average margin shown from the Big Ten's side. Use the Site filter to switch between all games, home, away, or neutral courts, and the Season filter to look at a single year.</p>
       <div class="controls">
+        <label>Season
+          <select id="b1g-season"></select>
+        </label>
         <label>Site
           <select id="b1g-site">
             <option value="all">All sites</option>
@@ -422,21 +451,33 @@
         </label>
       </div>
       <table class="rank" id="b1g-vs"></table>
+      <ul class="takeaways">
+        <li><strong>The Big Ten wins three of every four nonconference games.</strong> Across 2017–2026 that is 1,200–384 (76%), almost all of it against everyone outside the other power leagues (88%). Against the SEC, Big 12, Pac-12, ACC, and Big East it is 223–251 (47%).</li>
+      </ul>
 
-      <h2>Conference against conference</h2>
-      <p class="lede">Nonconference games only. Color is the row’s win percentage; the number is games. The Big Ten row and column sit first. The diagonal is empty because a conference does not play itself in nonconference. This is not the style-against-style table: it is actual wins, not leftover after adj_net.</p>
-      <p class="axis-note" id="conf-grid-note"></p>
+      <h2>Conference Against Conference</h2>
+      <p class="lede">Nonconference games only. Color is the row’s win percentage; the number is games. The Big Ten row and column sit first. Cream cells have too few games to color: fewer than 30 on All seasons, fewer than 8 in a single year.</p>
+      <div class="controls">
+        <label>Season
+          <select id="conf-grid-season"></select>
+        </label>
+      </div>
       <div class="conf-grid-wrap">
         <table class="conf-grid" id="conf-grid"></table>
       </div>
+      <ul class="takeaways">
+        <li><strong>The Big Ten's record matches its strength.</strong> Ranked fifth by adjusted net, it is 180–203 (47%) against the SEC, Big 12, Pac-12, and ACC, and 1,020–181 (85%) against everyone ranked below it. The 76% overall is the same band as those other top-five leagues, not a padded record.</li>
+        <li><strong>Power conferences split with each other and beat everyone else.</strong> In the top-left of the grid, the SEC, Big 12, Pac-12, ACC, and Big Ten sit near .500. The rest of those rows are green because they all play the same weaker leagues.</li>
+        <li><strong>The Big East cell is the exception.</strong> It is 4.5 points worse than the Big Ten on adjusted net, but 48–43 against them in nonconference play. The steep drop in the ranking does not show up in that matchup.</li>
+      </ul>
 
       <details class="method">
         <summary>Conference: How Strong the League Is</summary>
-        <p>No new rating. Conference rank is the mean adj_net of eligible teams in that league that season — the same rating as the map color. If that rating changes, these tables change with it. It is not KenPom, a poll, or a win-percentage ranking.</p>
+        <p>No new rating. Conference rank is the mean adjusted net of eligible teams in that league that season — the same rating as the map color. If that rating changes, these tables change with it. It is not KenPom, a poll, or a win-percentage ranking.</p>
         <p>Conference from that season’s id, not from the teams file. A team’s league is the conference id on its games that year, named from rows where groups_id and groups_name are both filled. West Virginia 2026 stays Big 12. A 2024 USC / Washington / Oregon / UCLA season is Big Ten, because that is when those ids say they joined. When a league renamed, the label is the name used that year: Colonial Athletic Association, then Coastal Athletic Association; American Athletic Conference, then American Conference.</p>
         <p>Five ESPN holes had no conference name. Those team-seasons are labeled by hand: Hartford 2023 Independent, Texas A&amp;M–Corpus Christi 2023 Southland, Chicago State 2023–24 Independent, Dayton 2024 Atlantic 10.</p>
-        <p>Missing conference ids. 2,124 regular-season games are dropped from the conference tables because one side has no conference name, often a non-D1 opponent. Those games still feed adj_net on the map.</p>
-        <p>Nonconference means conference_competition is false. Only those games, with both sides named, enter Big Ten vs everyone and the conference grid (17,755 games). Conference games still feed adj_net. A conference does not play itself in that grid, so the diagonal is empty. Cells with fewer than 30 games are gray on All seasons; a single year uses 8 because almost no pair reaches 30.</p>
+        <p>Missing conference ids. 2,124 regular-season games are dropped from the conference tables because one side has no conference name, often a non-D1 opponent. Those games still feed adjusted net on the map.</p>
+        <p>Nonconference means conference_competition is false. Only those games, with both sides named, enter Big Ten vs everyone and the conference grid (17,755 games). Conference games still feed adjusted net. A conference does not play itself in that grid, so the diagonal is empty. Cells with fewer than 30 games are gray on All seasons; a single year uses 8 because almost no pair reaches 30.</p>
       </details>
     </section>
   </main>
@@ -495,17 +536,20 @@
       option.textContent = label;
       select.appendChild(option);
     }
-    addOption(seasonEl, "all", "All seasons");
-    data.seasons.forEach((season) => addOption(seasonEl, String(season), "Season " + season));
+    function fillSeasonSelect(select) {
+      addOption(select, "all", "All seasons");
+      data.seasons.forEach((season) => addOption(select, String(season), "Season " + season));
+      select.value = "all";
+    }
     addOption(confEl, "all", "All conferences");
     data.conferences.forEach((name) => addOption(confEl, name, name));
-    seasonEl.value = "all";
+    fillSeasonSelect(seasonEl);
     const confSeasonEl = document.getElementById("conf-season");
-    const confConfEl = document.getElementById("conf-conference");
-    [...seasonEl.options].forEach((opt) => addOption(confSeasonEl, opt.value, opt.text));
-    [...confEl.options].forEach((opt) => addOption(confConfEl, opt.value, opt.text));
-    confSeasonEl.value = seasonEl.value;
-    confConfEl.value = confEl.value;
+    const b1gSeasonEl = document.getElementById("b1g-season");
+    const confGridSeasonEl = document.getElementById("conf-grid-season");
+    fillSeasonSelect(confSeasonEl);
+    fillSeasonSelect(b1gSeasonEl);
+    fillSeasonSelect(confGridSeasonEl);
 
     // Act 1.md Step 4: bounds from the full cloud, never from the highlighted
     // style. Clicking a card filters color, it does not zoom or paint quadrants.
@@ -558,7 +602,7 @@
       ctx.lineTo(px(0), height - pad);
       ctx.stroke();
       ctx.fillStyle = "#5e584e";
-      ctx.font = '18px "Avenir Next LT Pro", "Avenir Next", Avenir, "Helvetica Neue", sans-serif';
+      ctx.font = '18px "Segoe UI", "Helvetica Neue", sans-serif';
       ctx.fillText(data.axes.x, pad, height - 18);
       ctx.save();
       ctx.translate(20, height - pad);
@@ -880,14 +924,14 @@
     });
     function drawConferenceRank() {
       const table = document.getElementById("conf-rank");
-      const rows = (data.conference_rank || []).filter((row) => String(row.season) === String(seasonEl.value));
+      const rows = (data.conference_rank || []).filter((row) => String(row.season) === String(confSeasonEl.value));
       if (!rows.length) {
         table.innerHTML = "<tbody><tr><td>No conference ranking for this season.</td></tr></tbody>";
         return;
       }
       const sorted = rows.slice().sort((a, b) => b.adj_net - a.adj_net);
-      const countLabel = seasonEl.value === "all" ? "Team-seasons" : "Teams";
-      let html = "<thead><tr><th>Rank</th><th>Conference</th><th class='num'>" + countLabel + "</th><th class='num'>Mean adj_net</th><th class='num'>Spread</th></tr></thead><tbody>";
+      const countLabel = confSeasonEl.value === "all" ? "Team-seasons" : "Teams";
+      let html = "<thead><tr><th>Rank</th><th>Conference</th><th class='num'>" + countLabel + "</th><th class='num'>Mean Adjusted Net</th><th class='num'>Spread</th></tr></thead><tbody>";
       sorted.forEach((row, i) => {
         const sign = row.adj_net > 0 ? "+" : "";
         const pinned = confEl.value !== "all" && row.conference === confEl.value;
@@ -914,7 +958,7 @@
     function conferenceRoster(conference) {
       return data.teams.filter((team) => {
         if (team.conference !== conference) return false;
-        if (seasonEl.value !== "all" && String(team.season) !== String(seasonEl.value)) return false;
+        if (confSeasonEl.value !== "all" && String(team.season) !== String(confSeasonEl.value)) return false;
         return true;
       }).slice().sort((a, b) => {
         if (b.wins !== a.wins) return b.wins - a.wins;
@@ -939,11 +983,11 @@
         return;
       }
       const teams = conferenceRoster(openConference);
-      const allSeasons = seasonEl.value === "all";
+      const allSeasons = confSeasonEl.value === "all";
       const countLabel = allSeasons ? "team-seasons" : "teams";
       const seasonNote = allSeasons
         ? "Each season is its own row. Most regular-season wins first."
-        : "Season " + seasonEl.value + ". Most regular-season wins first.";
+        : "Season " + confSeasonEl.value + ". Most regular-season wins first.";
       if (!teams.length) {
         rosterEl.hidden = false;
         rosterEl.innerHTML =
@@ -966,7 +1010,7 @@
           "<th class='num'>#</th><th>Team</th>" +
           (allSeasons ? "<th class='num'>Season</th>" : "") +
           "<th class='num'>Record</th><th class='num'>Win %</th>" +
-          "<th class='num'>adj_net</th><th>Style</th>" +
+          "<th class='num'>adjusted net</th><th>Style</th>" +
         "</tr></thead><tbody>";
       teams.forEach((team, i) => {
         const pct = team.games ? Math.round(100 * team.wins / team.games) : 0;
@@ -1022,13 +1066,13 @@
     function drawBigTenVs() {
       const table = document.getElementById("b1g-vs");
       const rows = (data.big_ten_vs || []).filter((row) =>
-        String(row.season) === String(seasonEl.value) && row.site === b1gSiteEl.value
+        String(row.season) === String(b1gSeasonEl.value) && row.site === b1gSiteEl.value
       );
       if (!rows.length) {
         table.innerHTML = "<tbody><tr><td>No Big Ten nonconference games for these filters.</td></tr></tbody>";
         return;
       }
-      const sorted = rows.slice().sort((a, b) => b.win_pct - a.win_pct || b.games - a.games);
+      const sorted = rows.slice().sort((a, b) => a.win_pct - b.win_pct || b.games - a.games);
       let html = "<thead><tr><th>Opponent</th><th>Win rate</th><th class='num'>Win %</th><th class='num'>Avg margin</th><th class='num'>Games</th></tr></thead><tbody>";
       sorted.forEach((row) => {
         const pct = Math.round(row.win_pct * 100);
@@ -1056,27 +1100,22 @@
 
     function drawConferenceMatrix() {
       const table = document.getElementById("conf-grid");
-      const note = document.getElementById("conf-grid-note");
       const mins = data.conference_matrix_min || { all: 30, season: 8 };
-      const minGames = seasonEl.value === "all" ? mins.all : mins.season;
+      const minGames = confGridSeasonEl.value === "all" ? mins.all : mins.season;
       const order = (data.conference_matrix_order || [])
-        .filter((row) => String(row.season) === String(seasonEl.value))
+        .filter((row) => String(row.season) === String(confGridSeasonEl.value))
         .slice()
         .sort((a, b) => a.position - b.position);
       if (!order.length) {
         table.innerHTML = "<tbody><tr><td>No conference grid for this season.</td></tr></tbody>";
-        note.textContent = "";
         return;
       }
-      note.textContent = seasonEl.value === "all"
-        ? "Gray cells have fewer than " + minGames + " games, the same cutoff as the style table."
-        : "A single year is too thin for a 30-game cutoff. Gray cells have fewer than " + minGames + " games.";
       const names = order.map((row) => row.conference);
       const shorts = {};
       order.forEach((row) => { shorts[row.conference] = row.short; });
       const lookup = new Map();
       (data.conference_matrix || []).forEach((cell) => {
-        if (String(cell.season) !== String(seasonEl.value)) return;
+        if (String(cell.season) !== String(confGridSeasonEl.value)) return;
         lookup.set(cell.row + "|" + cell.col, cell);
       });
       let html = "<thead><tr><th class='corner'>Row \\ col</th>";
@@ -1111,26 +1150,20 @@
       table.innerHTML = html;
     }
 
-    function setSeason(value) {
-      seasonEl.value = value;
-      confSeasonEl.value = value;
-      draw();
-      drawConferenceRank();
-      drawConferenceRoster();
-      drawBigTenVs();
-      drawConferenceMatrix();
-    }
     function setConference(value) {
       confEl.value = value;
-      confConfEl.value = value;
       draw();
       drawConferenceRank();
     }
-    seasonEl.addEventListener("change", () => setSeason(seasonEl.value));
-    confSeasonEl.addEventListener("change", () => setSeason(confSeasonEl.value));
+    seasonEl.addEventListener("change", draw);
+    confSeasonEl.addEventListener("change", () => {
+      drawConferenceRank();
+      drawConferenceRoster();
+    });
     confEl.addEventListener("change", () => setConference(confEl.value));
-    confConfEl.addEventListener("change", () => setConference(confConfEl.value));
+    b1gSeasonEl.addEventListener("change", drawBigTenVs);
     b1gSiteEl.addEventListener("change", drawBigTenVs);
+    confGridSeasonEl.addEventListener("change", drawConferenceMatrix);
     draw();
     drawHeat();
     drawConferenceRank();
