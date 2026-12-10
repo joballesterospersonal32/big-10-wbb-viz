@@ -359,8 +359,8 @@
       <aside class="overview">
         <p class="overview-label">Overview</p>
         <p>This dashboard looks at women's college basketball from 2017 to 2026. It shows how teams play, how good they are once schedule strength is accounted for, and how the Big Ten compares with other conferences. It answers two questions:</p>
-        <p>Does a team's play style tell you how good it is, once schedule strength is accounted for?</p>
-        <p>Does the Big Ten's record match its strength?</p>
+        <p>1) Does a team's play style tell you how good it is, once schedule strength is accounted for?</p>
+        <p>2) Does the Big Ten's record match its strength?</p>
       </aside>
       <p class="question">Style of Play</p>
       <p class="lede">The map. Each dot is one team's season (2017-2026). Farther right means a faster pace than that year's other teams, and higher means more of its shots were threes. Color shows adjusted net, the opponent-adjusted rating: green is better than average, red is worse. Click a team to open that season's rates, record, style, and percentiles versus the rest of the country that year.</p>
@@ -377,7 +377,7 @@
     </div>
     <div class="legend">
       <span class="swatch" aria-hidden="true"></span>
-      <span>Adjusted margin, points per game (dot fill, or the ring around a logo)</span>
+      <span>Adjusted net, points per game (dot fill, or the ring around a logo)</span>
     </div>
     <div class="stage">
       <canvas id="map" width="1400" height="620"></canvas>
@@ -406,16 +406,17 @@
     <details class="method">
       <summary>Style: How They Play</summary>
       <p>Which games count. The data covers the 2017 to 2026 seasons. Earlier years were dropped because team box scores exist for only a small, mostly power-conference slice of those games. After removing a handful of bad records (ties recorded as 0-0, shot totals that don't add up to the score, and one impossible possession count), 53,920 games remain. A team needs at least 10 regular-season games to appear, which leaves 3,535 team-seasons.</p>
-      <p>Turning box scores into style. Box scores don't say how a team plays, so we estimate it. First we estimate possessions from shots, rebounds, turnovers and free throws. From those we build five rates: pace, three-point attempt rate, free-throw rate, assist rate, and offensive rebound rate. Each rate is compared only with other teams from the same season, so a 2017 team isn't judged against 2026 trends.</p>
-      <p>What we left out. Points, shooting percentage and margin are not part of style, so a style is never defined by how well a team scores. Turnovers are a result rather than a play call, and steals are a defensive trait, so both were left out too.</p>
+      <p>Turning box scores into style. Box scores don't say how a team plays, so style is estimated. Possessions are calculated from shots, rebounds, turnovers and free throws. From those come five rates: pace, three-point attempt rate, free-throw rate, assist rate, and offensive rebound rate. Each rate is compared only with other teams from the same season, so a 2017 team isn't judged against 2026 trends.</p>
+      <p>What was left out. Points, shooting percentage and margin are not part of style, so a style is never defined by how well a team scores. Turnovers are a result rather than a play call, and steals are a defensive trait, so both were left out too.</p>
       <p>Sorting teams into five styles. A clustering method (K-means) groups team-seasons into five styles based on those five rates. Each team gets the style whose typical profile it sits closest to. The names come from what each group does, not from who wins: Paint &amp; Putbacks, Splash &amp; Retreat, Push the Pace, Slow &amp; Solo, and Pass Masters. The styles blend into one another, so a team near a border could reasonably fit two.</p>
       <p>The map. Each dot is one team's season. Right means a faster pace and up means more threes. Clicking a style highlights its teams. The five styles aren't the four corners of the chart, because the map shows only two of the five rates.</p>
     </details>
     <details class="method">
       <summary>Quality: How Well They Play It</summary>
-      <p>Rating teams without the schedule. Records can mislead. Gardner-Webb went 29-4 in 2023 but played a soft schedule, while NC State went 20-11 against a hard one. To handle this we built our own rating, adjusted net, from regular-season scores alone. It is not KenPom or a poll. Every game says the margin should roughly equal the team's strength minus the opponent's strength, plus a home-court edge (about 4.6 points on average). A regression solves for every team's strength at once, so beating weak teams earns little credit and close losses to strong teams cost little.</p>
+      <p>Rating teams without the schedule. Records can mislead. Gardner-Webb went 29-4 in 2023 but played a soft schedule, while NC State went 20-11 against a hard one. To handle this, a custom rating called adjusted net was built from regular-season scores alone. It is not KenPom or a poll. Every game says the margin should roughly equal the team's strength minus the opponent's strength, plus a home-court edge (about 4.6 points on average). A regression solves for every team's strength at once, so beating weak teams earns little credit and close losses to strong teams cost little.</p>
       <p>Color on the map. Dot color shows adjusted net: green is better than average and red is worse. Position shows how a team plays, and color shows how good it was.</p>
       <p>Does style matter? The style-against-style table tests this directly. For each pair of styles, it compares actual results with what adjusted net and home court would predict. If style mattered beyond team quality, those gaps would be large. They are small, around a point or less, and cells with fewer than 30 games are grayed out. Once quality is known, style adds little.</p>
+      <p><strong>Adjusted net definition:</strong> a team’s estimated point advantage over an average team, after opponent strength and home court are taken out. Unit: points per game. +12 means about 12 points better than average that season. One ridge regression per season on regular-season score margin: home score − away score ≈ home rating − away rating + home-court edge. Home-court edge is about +4.6 points; neutral games get 0. Conference and nonconference both count. Every team’s rating is solved at once, so beating weak teams adds little. Example: Purdue is home against a +6 opponent and wins by 10. Then 10 ≈ Purdue’s rating − 6 + 4.6, so Purdue’s rating ≈ +11.4. A 10-point win over a +6 team at home is an 11-point team, not a blowout of a weak slate. That is why Gardner-Webb at 29–4 on a soft schedule can rank below NC State at 20–11 against a hard one.</p>
     </details>
 
     <section id="conference-wars">
@@ -472,12 +473,11 @@
       </ul>
 
       <details class="method">
-        <summary>Conference: How Strong the League Is</summary>
-        <p>No new rating. Conference rank is the mean adjusted net of eligible teams in that league that season — the same rating as the map color. If that rating changes, these tables change with it. It is not KenPom, a poll, or a win-percentage ranking.</p>
-        <p>Conference from that season’s id, not from the teams file. A team’s league is the conference id on its games that year, named from rows where groups_id and groups_name are both filled. West Virginia 2026 stays Big 12. A 2024 USC / Washington / Oregon / UCLA season is Big Ten, because that is when those ids say they joined. When a league renamed, the label is the name used that year: Colonial Athletic Association, then Coastal Athletic Association; American Athletic Conference, then American Conference.</p>
-        <p>Five ESPN holes had no conference name. Those team-seasons are labeled by hand: Hartford 2023 Independent, Texas A&amp;M–Corpus Christi 2023 Southland, Chicago State 2023–24 Independent, Dayton 2024 Atlantic 10.</p>
-        <p>Missing conference ids. 2,124 regular-season games are dropped from the conference tables because one side has no conference name, often a non-D1 opponent. Those games still feed adjusted net on the map.</p>
-        <p>Nonconference means conference_competition is false. Only those games, with both sides named, enter Big Ten vs everyone and the conference grid (17,755 games). Conference games still feed adjusted net. A conference does not play itself in that grid, so the diagonal is empty. Cells with fewer than 30 games are gray on All seasons; a single year uses 8 because almost no pair reaches 30.</p>
+        <summary>How strong is the Big 10?</summary>
+        <p><strong>Conclusion</strong></p>
+        <p>The Big Ten is strong, but not the strongest. By adjusted net, it ranks fifth among conferences at +12.3, meaning its typical team is about 12 points better than an average team. It sits just below the top four, 2.8 points behind the SEC (+15.1) and within 1.4 points of the Big 12 (+13.6), Pac-12 (+13.2) and ACC (+12.7). It is well ahead of the sixth-place Big East (+7.8). Its 75.8% nonconference record looks dominant, but it comes mostly from beating weaker leagues (82% to 100% against most mid-majors) and from playing at home (87.3% at home vs. 55.6% away). Against the leagues rated above it, the Big Ten is about even or behind: 55% against the Big 12, 48% against the ACC, 45% against the SEC, and 36% against the Pac-12. The Big Ten belongs in the top group of conferences, but the best evidence says it is a contender, not the clear leader.</p>
+        <p><strong>How it was built</strong></p>
+        <p>All three views use one rating, adjusted net, a ridge regression on regular-season scores from 53,920 cleaned games (2017-2026) that adjusts for opponent strength and home court. The conference ranking averages that rating across each league's teams with at least 10 games. Each team's conference comes from that season's conference ID, not today's membership, so realignment is handled correctly. "Big Ten vs Everyone" and the conference grid use only nonconference games between named leagues (17,755 games), so a league's own schedule can't pad its results. Games with a missing conference name (2,124) are left out of these tables but still feed the ratings, and grid cells with fewer than 30 games are grayed out.</p>
       </details>
     </section>
   </main>
@@ -683,7 +683,7 @@
         countNote = foreground.length + " " + activeStyle + " team-seasons highlighted of " + teams.length + ".";
       }
       if (logosOn) {
-        countNote += " Logos are this season; the ring color is adjusted margin.";
+        countNote += " Logos are this season; the ring color is adjusted net.";
       }
       document.getElementById("axis-note").textContent =
         data.axes.x_note + " " + data.axes.y_note + " " + countNote;
@@ -715,7 +715,7 @@
         const spread = ratings.length ? sd(ratings).toFixed(1) : "–";
         button.innerHTML =
           "<h3>" + style.name + "</h3>" +
-          "<div class='stat'>" + rows.length + " team-seasons · adjusted margin " + avg +
+          "<div class='stat'>" + rows.length + " team-seasons · adjusted net " + avg +
           " · spread " + spread + "</div>" +
           "<ul>" + style.sentences.map((line) => "<li>" + line + "</li>").join("") + "</ul>";
         button.addEventListener("click", () => {
@@ -846,7 +846,7 @@
         ["Free-throw rate", rateText(team.ft_rate, "pct"), pctRank(team.ft_rate, peers.map((row) => row.ft_rate))],
         ["Assist rate", rateText(team.ast_rate, "pct"), pctRank(team.ast_rate, peers.map((row) => row.ast_rate))],
         ["Offensive rebound rate", rateText(team.oreb_rate, "pct"), pctRank(team.oreb_rate, peers.map((row) => row.oreb_rate))],
-        ["Adjusted margin", rateText(team.adj_net, "adj"), pctRank(team.adj_net, peers.map((row) => row.adj_net))]
+        ["Adjusted net", rateText(team.adj_net, "adj"), pctRank(team.adj_net, peers.map((row) => row.adj_net))]
       ];
       const logoHtml = mark ? "<img class='dossier-logo' src='" + mark + "' alt=''>" : "";
       dossier.hidden = false;
@@ -895,7 +895,7 @@
       tip.innerHTML = logoHtml + "<strong>" + team.name + "</strong>" +
         "Season " + team.season + " · " + team.conference + "<br>" +
         team.style + "<br>" +
-        team.wins + "–" + team.losses + " · adjusted " + team.adj_net.toFixed(1) + "<br>" +
+        team.wins + "–" + team.losses + " · adjusted net " + team.adj_net.toFixed(1) + "<br>" +
         "Pace " + team.pace.toFixed(1) + " · threes " + threes +
         " · assists " + ast + "<br>" +
         "FT rate " + ft + " · offensive glass " + oreb +
