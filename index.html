@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How They Play, How Good They Are, and How Good the Big Ten Really Is</title>
+  <title>Style, Strength, and the Big Ten</title>
   <style>
     :root {
       --paper: #f4f0e6;
@@ -44,10 +44,10 @@
       padding: 16px 18px 6px;
       margin: 0 0 16px;
     }
-    .overview-label {
+    .overview p.overview-label {
       font-size: 13px;
       color: var(--muted);
-      font-weight: 400;
+      font-weight: 700;
       margin: 0 0 8px;
     }
     .overview p {
@@ -355,7 +355,7 @@
 <body>
   <main>
     <header>
-      <h1>How They Play, How Good They Are, and How Good the Big Ten Really Is</h1>
+      <h1>Style, Strength, and the Big Ten</h1>
       <aside class="overview">
         <p class="overview-label">Overview</p>
         <p>This dashboard looks at women's college basketball from 2017 to 2026. It shows how teams play, how good they are once schedule strength is accounted for, and how the Big Ten compares with other conferences. It answers two questions:</p>
@@ -394,10 +394,10 @@
 
     <section>
       <h2>Style Against Style</h2>
-      <p class="lede">Each cell is the win rate minus the win rate expected from the two adjusted net ratings and home court. This table uses every regular season.</p>
+      <p class="lede">Once team quality and home court are known, does style still decide games? Each cell shows how many points per game a style beat or missed its predicted margin against another style. The table uses every regular season.</p>
       <table class="heat" id="heat"></table>
       <ul class="takeaways">
-        <li><strong>Style barely moves the needle.</strong> After opponent-adjusted rating and home court are removed, the typical cell is only 0.6 percentage points away from what the ratings already predicted (50,497 regular-season games).</li>
+        <li><strong>Style barely moves the needle.</strong> After opponent-adjusted rating and home court are removed, the typical cell is only 0.6 points away from what the ratings already predicted (50,497 regular-season games).</li>
         <li><strong>The biggest edges are still about a point.</strong> Push the Pace beats the ratings by about 1 point against Paint &amp; Putbacks and Slow &amp; Solo. The rest of the grid is even flatter.</li>
         <li><strong>Playing the same way does not mean winning the same way.</strong> When two teams share a style, the leftover ranges from Splash &amp; Retreat at −1.4 points to Push the Pace at +1.6. How well a team plays still dominates how it plays.</li>
       </ul>
@@ -473,7 +473,7 @@
       </ul>
 
       <details class="method">
-        <summary>How strong is the Big 10?</summary>
+        <summary>How strong is the Big Ten</summary>
         <p><strong>Conclusion</strong></p>
         <p>The Big Ten is strong, but not the strongest. By adjusted net, it ranks fifth among conferences at +12.3, meaning its typical team is about 12 points better than an average team. It sits just below the top four, 2.8 points behind the SEC (+15.1) and within 1.4 points of the Big 12 (+13.6), Pac-12 (+13.2) and ACC (+12.7). It is well ahead of the sixth-place Big East (+7.8). Its 75.8% nonconference record looks dominant, but it comes mostly from beating weaker leagues (82% to 100% against most mid-majors) and from playing at home (87.3% at home vs. 55.6% away). Against the leagues rated above it, the Big Ten is about even or behind: 55% against the Big 12, 48% against the ACC, 45% against the SEC, and 36% against the Pac-12. The Big Ten belongs in the top group of conferences, but the best evidence says it is a contender, not the clear leader.</p>
         <p><strong>How it was built</strong></p>
